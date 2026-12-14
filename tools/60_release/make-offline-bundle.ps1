@@ -2,7 +2,7 @@
 	# 出力先。空なら _releases/offline/llm-bundle-yyyyMMdd
 	[string]$OutDir = '',
 	# 入れるモデル（ファイル名の拡張子を除いた部分）
-	[string[]]$Models = @('gemma-4-E4B-it-Q4_K_M', 'gemma-4-E4B-it-qat-UD-Q4_K_XL', 'gemma-4-12B-it-Q4_K_M', 'gemma-4-12B-it-QAT-Q4_0', 'Qwen3.5-9B-Q4_K_M', 'gemma-4-E2B-it-Q4_K_M', 'Ornith-1.0-9B-Q4_K_M'),
+	[string[]]$Models = @('gemma-4-E4B-it-Q4_K_M', 'gemma-4-E4B-it-qat-UD-Q4_K_XL', 'gemma-4-12B-it-Q4_K_M', 'gemma-4-12B-it-QAT-Q4_0', 'Qwen3.5-9B-Q4_K_M', 'gemma-4-E2B-it-Q4_K_M'),
 	# モデルの出力先。モデルは大きいので配布物とは別に置く。空なら _releases/models
 	[string]$ModelsDir = '',
 	# モデルを写さない（現地にモデルがあるとき）
