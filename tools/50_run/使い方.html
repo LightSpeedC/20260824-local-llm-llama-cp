@@ -295,7 +295,7 @@ footer a{color:var(--navy2, #2f5fbf);background:transparent;}
 <tr><td class="nowrap"><code>-Model</code></td><td class="nowrap">任意</td><td>一覧から選ぶ</td><td>モデルのファイル名に含まれる語 (例: <code>gemma-4-E4B-it-Q4_K_M</code>)。<code>C:\AI-models</code> の下を探し、最初に当たった gguf を使う。<code>mmproj</code> は除く。省くと、見つかった gguf を名前順に並べ、サイズと一緒に出す</td></tr>
 <tr><td class="nowrap"><code>-Ctx</code></td><td class="nowrap">任意</td><td class="num">65536</td><td>文脈の長さ (トークン)</td></tr>
 <tr><td class="nowrap"><code>-Port</code></td><td class="nowrap">任意</td><td>0</td><td>0 のときは、<code>config.cmd</code> の <code>LLM_PORT</code>、無ければ環境変数 <code>LLM_PORT</code>、それも無ければ 11434</td></tr>
-<tr><td class="nowrap"><code>-WorkDir</code></td><td class="nowrap">任意</td><td>空</td><td>エージェントが作業するフォルダ。空なら、<code>LLM_WORK_DIR</code> の下の <code>project</code> (未設定なら <code>W:\temp</code> の下)</td></tr>
+<tr><td class="nowrap"><code>-WorkDir</code></td><td class="nowrap">任意</td><td>空</td><td>エージェントが作業するフォルダ。空なら、<code>LLM_WORK_DIR</code> の下の <code>project</code> (未設定なら <code>C:\work\temp</code> の下)</td></tr>
 </tbody>
 </table>
 </div>
@@ -331,7 +331,7 @@ footer a{color:var(--navy2, #2f5fbf);background:transparent;}
 <tr><td class="nowrap"><code>LLM_MODEL_DIR</code></td><td>モデルを探す場所</td><td><code>C:\AI-models</code></td></tr>
 <tr><td class="nowrap"><code>LLM_PORT</code></td><td>llama-server のポート。<code>config.cmd</code> に無ければ、同じ名前の環境変数も読む</td><td class="num">11434</td></tr>
 <tr><td class="nowrap"><code>LLM_BACKEND</code></td><td>使う llama.cpp</td><td><code>llama.cpp</code></td></tr>
-<tr><td class="nowrap"><code>LLM_WORK_DIR</code></td><td>エージェントの作業・ホームを置く場所</td><td>未設定 (<code>W:\temp</code>)</td></tr>
+<tr><td class="nowrap"><code>LLM_WORK_DIR</code></td><td>エージェントの作業・ホームを置く場所</td><td>未設定 (<code>C:\work\temp</code>)</td></tr>
 </tbody>
 </table>
 </div>

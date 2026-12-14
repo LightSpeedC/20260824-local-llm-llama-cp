@@ -258,8 +258,8 @@ footer a{color:var(--navy2, #2f5fbf);background:transparent;}
 <tr><td class="nowrap">llama-server</td><td><code>bin\llama.cpp\llama-server.exe</code></td><td>一度置いたものを使い続ける。起動のたびにダウンロードはしない（git 管理外）</td></tr>
 <tr><td class="nowrap">モデル</td><td><code>C:\AI-models\&lt;作者&gt;\&lt;名前&gt;-GGUF\</code></td><td>起動のたびにディスクから読むだけ。追加の取得は <code>tools\10_setup\download-models.cmd</code></td></tr>
 <tr><td class="nowrap">差し替えたテンプレート</td><td><code>tools\50_run\templates\</code></td><td>Ministral 2 本・Bonsai・Qwen3.5-9B 用</td></tr>
-<tr><td class="nowrap">ルールなしのホーム</td><td><code>W:\temp\cc1-home</code>（cc1）<br><code>W:\temp\llama-cp-home</code>（試験）</td><td>無ければ自動で作る</td></tr>
-<tr><td class="nowrap">試験の作業用コピー</td><td><code>W:\temp\llama-cp-sandbox</code></td><td>1 問ごとに中身を消して作り直す</td></tr>
+<tr><td class="nowrap">ルールなしのホーム</td><td><code>C:\work\temp\cc1-home</code>（cc1）<br><code>C:\work\temp\llama-cp-home</code>（試験）</td><td>無ければ自動で作る</td></tr>
+<tr><td class="nowrap">試験の作業用コピー</td><td><code>C:\work\temp\llama-cp-sandbox</code></td><td>1 問ごとに中身を消して作り直す</td></tr>
 <tr><td class="nowrap">試験の記録</td><td><code>logs\test-cc-tools\</code>・<code>logs\test-agents\</code></td><td>git 管理外</td></tr>
 </tbody>
 </table>
@@ -308,7 +308,7 @@ footer a{color:var(--navy2, #2f5fbf);background:transparent;}
 <tr><td class="nowrap"><code>API_TIMEOUT_MS</code></td><td>1 回の要求を待つ長さ。<code>cc1.cmd</code> は 3600000（1 時間）</td></tr>
 <tr><td class="nowrap"><code>CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC</code></td><td><code>1</code></td></tr>
 <tr><td class="nowrap"><code>CLAUDE_CODE_ATTRIBUTION_HEADER</code></td><td><code>0</code>。ホームを替えるとプロジェクトの <code>.claude/settings.json</code> しか効かないため、<code>cc1.cmd</code> でも渡す</td></tr>
-<tr><td class="nowrap"><code>USERPROFILE</code>・<code>HOME</code></td><td><strong>プロジェクトの外にある空のフォルダ</strong>（<code>cc1.cmd</code> は <code>W:\temp\cc1-home</code>）。共通ルール・メモリ・フックを読ませない</td></tr>
+<tr><td class="nowrap"><code>USERPROFILE</code>・<code>HOME</code></td><td><strong>プロジェクトの外にある空のフォルダ</strong>（<code>cc1.cmd</code> は <code>C:\work\temp\cc1-home</code>）。共通ルール・メモリ・フックを読ませない</td></tr>
 </tbody>
 </table>
 </div>
@@ -357,7 +357,7 @@ tools\50_run\test-cc-tools.cmd -MaxSizeGB 20 -UseTemplates -ExtraArgs "--reasoni
 <tbody>
 <tr><td class="nowrap"><code>-Only</code></td><td>試すモデル。ファイル名の一部をカンマ区切りで書く</td></tr>
 <tr><td class="nowrap"><code>-MaxSizeGB</code></td><td>このサイズ未満を対象にする（既定 10）</td></tr>
-<tr><td class="nowrap"><code>-WithRules</code></td><td>ルールあり（利用者の <code>CLAUDE.md</code>・メモリ・フックを読ませる）。<strong>付けると最初の要求が 2 倍以上になり、1 往復に数分かかる</strong>。既定はルールなしで、ホームを <code>W:\temp\llama-cp-home</code> にする。<code>-NoRules</code> は、これまでの流し方との互換のために残してあり、付けても同じ</td></tr>
+<tr><td class="nowrap"><code>-WithRules</code></td><td>ルールあり（利用者の <code>CLAUDE.md</code>・メモリ・フックを読ませる）。<strong>付けると最初の要求が 2 倍以上になり、1 往復に数分かかる</strong>。既定はルールなしで、ホームを <code>C:\work\temp\llama-cp-home</code> にする。<code>-NoRules</code> は、これまでの流し方との互換のために残してあり、付けても同じ</td></tr>
 <tr><td class="nowrap"><code>-UseTemplates</code></td><td>差し替えたテンプレートがあるモデルはそれを使う</td></tr>
 <tr><td class="nowrap"><code>-ExtraArgs</code></td><td>llama-server に足す引数。<code>"--reasoning off"</code> で思考を切る</td></tr>
 <tr><td class="nowrap"><code>-TimeoutSec</code></td><td>1 問を待つ秒数（既定 600）</td></tr>
@@ -376,7 +376,7 @@ tools\50_run\test-cc-tools.cmd -MaxSizeGB 20 -UseTemplates -ExtraArgs "--reasoni
 <!-- ============ 5 ============ -->
 <section class="ch05" id="ch05">
 <h1>ほかのエージェントの試験を流す</h1>
-<p>Pi・OpenCode・Aider・Codex CLI を、同じ 2 問で試す。各エージェントの設定は <code>W:\temp\llama-cp-agent-home\</code> に書き、いつもの設定には触れない。</p>
+<p>Pi・OpenCode・Aider・Codex CLI を、同じ 2 問で試す。各エージェントの設定は <code>C:\work\temp\llama-cp-agent-home\</code> に書き、いつもの設定には触れない。</p>
 <pre><code class="language-batch">tools\50_run\test-agents.cmd -Agent pi -Only "Nemotron,Qwen3-4B-Thinking" -UseTemplates -ExtraArgs "--reasoning off"
 tools\50_run\test-agents.cmd -Agent opencode -Only "Nemotron" -UseTemplates -ExtraArgs "--reasoning off"
 tools\50_run\test-agents.cmd -Agent aider -Only "Nemotron" -UseTemplates -ExtraArgs "--reasoning off"

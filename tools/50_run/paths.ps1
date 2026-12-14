@@ -37,9 +37,9 @@ if ($llmWork) {
 	$LlmAgentHome = Join-Path $llmWork 'agent-home'
 	$LlmCcHome = Join-Path $llmWork 'cc-home'
 } else {
-	$LlmSandbox = 'W:/temp/llama-cp-sandbox'
-	$LlmAgentHome = 'W:/temp/llama-cp-agent-home'
-	$LlmCcHome = 'W:/temp/llama-cp-home'
+	$LlmSandbox = 'C:/work/temp/llama-cp-sandbox'
+	$LlmAgentHome = 'C:/work/temp/llama-cp-agent-home'
+	$LlmCcHome = 'C:/work/temp/llama-cp-home'
 }
 # 使う llama.cpp（bin の下のフォルダ名）。auto は Vulkan 版に GPU が見えれば Vulkan、見えなければ CPU
 $LlmBackend = Get-LlmSetting 'LLM_BACKEND' 'llama.cpp'
@@ -67,6 +67,23 @@ function Test-LlmPortFree([int]$port) {
 	} catch {} finally { $c.Close() }
 	$l = New-Object Net.Sockets.TcpListener([Net.IPAddress]::Loopback, $port)
 	try { $l.Start(); return $true } catch { return $false } finally { $l.Stop() }
+}
+# ポートで llama-server が稼働しているか (/health が ok か) を確かめる (i261125-01)
+function Test-LlmServerRunning([int]$port) {
+	try {
+		$h = Invoke-RestMethod "http://127.0.0.1:$port/health" -TimeoutSec 2 -ErrorAction Stop
+		return ($h.status -eq 'ok')
+	} catch { return $false }
+}
+# 稼働中の llama-server から現在読み込まれているモデル名 (id) を取る (i261125-01)
+function Get-LlmRunningModel([int]$port) {
+	try {
+		$res = Invoke-RestMethod "http://127.0.0.1:$port/v1/models" -TimeoutSec 2 -ErrorAction Stop
+		if ($res.data -and $res.data.Count -gt 0 -and $res.data[0].id) {
+			return $res.data[0].id
+		}
+	} catch {}
+	return ''
 }
 # 起動したプロセスを、この PowerShell が終わったら OS が止めるようにする（i261003-01）
 # 窓を × で閉じる・強制終了すると finally が走らず、llama-server が残っていた

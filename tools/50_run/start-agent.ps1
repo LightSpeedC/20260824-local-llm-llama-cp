@@ -32,17 +32,41 @@ if (-not $Agent) {
 	$agentNotes = 'Claude Code（npm 版）', 'Claude Code（単体の claude.exe）', 'Pi', 'OpenCode', 'llama-server だけ', 'Vulkan 版と CPU 版で速さを測る'
 	$Agent = $agents[(Read-LlmChoice 'エージェントを選んでください' @(0..5 | ForEach-Object { '{0,-10} {1}' -f $agents[$_], $agentNotes[$_] }))]
 }
-$m = $null
-if ($Model) {
-	$m = Get-ChildItem $LlmModelDir -Recurse -Filter *.gguf | Where-Object { $_.BaseName -like "*$Model*" -and $_.Name -notmatch 'mmproj' } | Select-Object -First 1
-	if (-not $m) { throw "モデルが見つかりません: $Model（場所: $LlmModelDir）" }
-} else {
-	$all = @(Get-ChildItem $LlmModelDir -Recurse -Filter *.gguf -ErrorAction SilentlyContinue | Where-Object { $_.Name -notmatch 'mmproj' } | Sort-Object BaseName)
-	if (-not $all) { throw "モデルが見つかりません（場所: $LlmModelDir）" }
-	$m = $all[(Read-LlmChoice "モデルを選んでください（場所: $LlmModelDir）" @($all | ForEach-Object { '{0,6:N2} GB  {1}' -f ($_.Length / 1GB), $_.BaseName }))]
+$show = { param($s) $s.Replace($LlmRoot.TrimEnd('\'), '<配布先>').Replace($env:USERPROFILE, '~') }
+$existingServer = $false
+$name = ''
+if (-not (Test-LlmPortFree $Port)) {
+	if (Test-LlmServerRunning $Port) {
+		$existingServer = $true
+		$runningModel = Get-LlmRunningModel $Port
+		if (-not $Model -and $runningModel) {
+			$name = $runningModel
+		} elseif ($Model) {
+			$name = $Model
+		}
+		Write-Host "ポート $Port で llama-server が稼働しています。既存のサーバを使用します（モデル: $name）"
+	} else {
+		$who = Get-NetTCPConnection -LocalPort $Port -State Listen -ErrorAction SilentlyContinue | Select-Object -First 1 | ForEach-Object { (Get-Process -Id $_.OwningProcess -ErrorAction SilentlyContinue).ProcessName }
+		$whoText = if ($who) { "（$who が使っています）" } else { '' }
+		throw "ポート $Port は使用中です$whoText。そのプログラムを止めるか、別のポートを使ってください"
+	}
 }
-$name = $m.BaseName
+
+$m = $null
+if (-not $existingServer) {
+	if ($Model) {
+		$m = Get-ChildItem $LlmModelDir -Recurse -Filter *.gguf | Where-Object { $_.BaseName -like "*$Model*" -and $_.Name -notmatch 'mmproj' } | Select-Object -First 1
+		if (-not $m) { throw "モデルが見つかりません: $Model（場所: $LlmModelDir）" }
+	} else {
+		$all = @(Get-ChildItem $LlmModelDir -Recurse -Filter *.gguf -ErrorAction SilentlyContinue | Where-Object { $_.Name -notmatch 'mmproj' } | Sort-Object BaseName)
+		if (-not $all) { throw "モデルが見つかりません（場所: $LlmModelDir）" }
+		$m = $all[(Read-LlmChoice "モデルを選んでください（場所: $LlmModelDir）" @($all | ForEach-Object { '{0,6:N2} GB  {1}' -f ($_.Length / 1GB), $_.BaseName }))]
+	}
+	$name = $m.BaseName
+}
+
 if ($Agent -eq 'bench') {
+	if (-not $m) { throw "bench の実行にはモデルのファイルが必要です" }
 	foreach ($b in 'llama.cpp-b12359-vulkan', 'llama.cpp-b12359-cpu') {
 		$bench = Join-Path $LlmRoot "bin/$b/llama-bench.exe"
 		if (-not (Test-Path $bench)) { continue }
@@ -51,47 +75,63 @@ if ($Agent -eq 'bench') {
 	}
 	return
 }
-$backend = Resolve-LlmBackend $LlmBackend
-$llmDevices = Get-LlmDevices $backend
-$exe = Join-Path $LlmRoot "bin/$backend/llama-server.exe"
-if (-not (Test-Path $exe)) { throw "llama-server が見つかりません: bin/$backend" }
-$ngl = Get-LlmGpuArgs $backend $m.Length $llmDevices
-$tpl = Join-Path $PSScriptRoot "templates/$name.jinja"
-$tplArg = if (Test-Path $tpl) { "--chat-template-file `"$tpl`"" } else { '' }
-$argList = "-m `"$($m.FullName)`" -c $Ctx -np 1 $ngl -nkvo -ctk q8_0 -ctv q8_0 -fa on $tplArg --reasoning off --alias $name --host 127.0.0.1 --port $Port"
-$show = { param($s) $s.Replace($LlmRoot.TrimEnd('\'), '<配布先>').Replace($env:USERPROFILE, '~') }
-Write-Host "モデル: $name"
-Write-Host "llama.cpp: $backend"
-if (-not (Test-LlmPortFree $Port)) {
-	$who = Get-NetTCPConnection -LocalPort $Port -State Listen -ErrorAction SilentlyContinue | Select-Object -First 1 | ForEach-Object { (Get-Process -Id $_.OwningProcess -ErrorAction SilentlyContinue).ProcessName }
-	$whoText = if ($who) { "（$who が使っています）" } else { '' }
-	throw "ポート $Port は使用中です$whoText。そのプログラムを止めるか、別のポートを使ってください"
-}
 
 if ($Agent -eq 'server') {
+	if ($existingServer) {
+		Write-Host "llama-server はすでにポート $Port で起動しています"
+		Write-Host "接続先: http://127.0.0.1:$Port/v1"
+		return
+	}
+	$backend = Resolve-LlmBackend $LlmBackend
+	$llmDevices = Get-LlmDevices $backend
+	$exe = Join-Path $LlmRoot "bin/$backend/llama-server.exe"
+	if (-not (Test-Path $exe)) { throw "llama-server が見つかりません: bin/$backend" }
+	$ngl = Get-LlmGpuArgs $backend $m.Length $llmDevices
+	$tpl = Join-Path $PSScriptRoot "templates/$name.jinja"
+	$tplArg = if (Test-Path $tpl) { "--chat-template-file `"$tpl`"" } else { '' }
+	$argList = "-m `"$($m.FullName)`" -c $Ctx -np 1 $ngl -nkvo -ctk q8_0 -ctv q8_0 -fa on $tplArg --reasoning off --alias $name --host 127.0.0.1 --port $Port"
+	Write-Host "モデル: $name"
+	Write-Host "llama.cpp: $backend"
 	Write-Host 'llama-server を開きます。止めるときは Ctrl+C'
 	Write-Host "接続先: http://127.0.0.1:$Port/v1"
 	Start-Process -FilePath $exe -ArgumentList $argList -NoNewWindow -Wait
 	return
 }
 
-$logDir = Join-Path $LlmRoot 'logs/start-agent'
-New-Item -ItemType Directory -Force $logDir | Out-Null
-$srvLog = Join-Path $logDir "$(Get-Date -Format 'yyyyMMdd-HHmmss')-$name-server.log"
-# エージェントと同じ窓で起動する。窓を × で閉じると、窓につながる llama-server にも閉じる知らせが届いて終わる
-# 出力はログへ送り、エージェントの画面に混ぜない
-$srv = Start-Process -FilePath $exe -ArgumentList $argList -PassThru -NoNewWindow -RedirectStandardError $srvLog -RedirectStandardOutput "$srvLog.out"
-# この PowerShell が強制終了・異常終了しても、OS が llama-server を止める
-try { Add-LlmKillOnClose $srv } catch { Write-Host "（llama-server を窓と一緒に止める設定ができませんでした: $($_.Exception.Message)）" }
+$srv = $null
+if (-not $existingServer) {
+	$backend = Resolve-LlmBackend $LlmBackend
+	$llmDevices = Get-LlmDevices $backend
+	$exe = Join-Path $LlmRoot "bin/$backend/llama-server.exe"
+	if (-not (Test-Path $exe)) { throw "llama-server が見つかりません: bin/$backend" }
+	$ngl = Get-LlmGpuArgs $backend $m.Length $llmDevices
+	$tpl = Join-Path $PSScriptRoot "templates/$name.jinja"
+	$tplArg = if (Test-Path $tpl) { "--chat-template-file `"$tpl`"" } else { '' }
+	$argList = "-m `"$($m.FullName)`" -c $Ctx -np 1 $ngl -nkvo -ctk q8_0 -ctv q8_0 -fa on $tplArg --reasoning off --alias $name --host 127.0.0.1 --port $Port"
+	Write-Host "モデル: $name"
+	Write-Host "llama.cpp: $backend"
+
+	$logDir = Join-Path $LlmRoot 'logs/start-agent'
+	New-Item -ItemType Directory -Force $logDir | Out-Null
+	$srvLog = Join-Path $logDir "$(Get-Date -Format 'yyyyMMdd-HHmmss')-$name-server.log"
+	# エージェントと同じ窓で起動する。窓を × で閉じると、窓につながる llama-server にも閉じる知らせが届いて終わる
+	# 出力はログへ送り、エージェントの画面に混ぜない
+	$srv = Start-Process -FilePath $exe -ArgumentList $argList -PassThru -NoNewWindow -RedirectStandardError $srvLog -RedirectStandardOutput "$srvLog.out"
+	# この PowerShell が強制終了・異常終了しても、OS が llama-server を止める
+	try { Add-LlmKillOnClose $srv } catch { Write-Host "（llama-server を窓と一緒に止める設定ができませんでした: $($_.Exception.Message)）" }
+}
+
 try {
-	Write-Host 'llama-server を起動しています…'
-	$ready = $false
-	for ($i = 0; $i -lt 300; $i++) {
-		Start-Sleep -Seconds 2
-		if ($srv.HasExited) { break }
-		try { $h = Invoke-RestMethod "http://127.0.0.1:$Port/health" -TimeoutSec 2; if ($h.status -eq 'ok') { $ready = $true; break } } catch {}
+	if ($srv) {
+		Write-Host 'llama-server を起動しています…'
+		$ready = $false
+		for ($i = 0; $i -lt 300; $i++) {
+			Start-Sleep -Seconds 2
+			if ($srv.HasExited) { break }
+			try { $h = Invoke-RestMethod "http://127.0.0.1:$Port/health" -TimeoutSec 2; if ($h.status -eq 'ok') { $ready = $true; break } } catch {}
+		}
+		if (-not $ready) { throw "llama-server が起動しません。ログ: $(& $show $srvLog)" }
 	}
-	if (-not $ready) { throw "llama-server が起動しません。ログ: $(& $show $srvLog)" }
 
 	# エージェントは配布物の node を使う。設定は work の下の空のホームに置き、利用者のいつもの設定には触れない
 	$env:PATH = (Join-Path $LlmRoot 'bin/node') + ';' + $env:PATH
@@ -113,6 +153,7 @@ try {
 			$cfgPath = Join-Path $home2 'opencode.json'
 			[IO.File]::WriteAllText($cfgPath, ($cfg | ConvertTo-Json -Depth 8), $utf8)
 			$env:OPENCODE_CONFIG = $cfgPath
+			chcp 65001
 			& opencode.cmd -m "llamacpp/$name"
 		}
 		{ $_ -in 'claude', 'claude-exe' } {
@@ -132,6 +173,8 @@ try {
 		}
 	}
 } finally {
-	if (-not $srv.HasExited) { taskkill /PID $srv.Id /T /F | Out-Null }
-	Write-Host 'llama-server を止めました'
+	if ($srv -and -not $srv.HasExited) {
+		taskkill /PID $srv.Id /T /F | Out-Null
+		Write-Host 'llama-server を止めました'
+	}
 }

@@ -38,8 +38,13 @@ Write-Host '■ Test-LlmPortFree：llama-server を立てる前にポートの�
 $l = New-Object Net.Sockets.TcpListener([Net.IPAddress]::Loopback, 0)
 $l.Start()
 $busy = $l.LocalEndpoint.Port
-try { Assert-Equal 'ほかのプログラムが待っているポートは空いていない' $false (Test-LlmPortFree $busy) } finally { $l.Stop() }
+try {
+	Assert-Equal 'ほかのプログラムが待っているポートは空いていない' $false (Test-LlmPortFree $busy)
+	Assert-Equal 'llama-server ではない待機ポートは Test-LlmServerRunning が $false' $false (Test-LlmServerRunning $busy)
+	Assert-Equal 'llama-server ではない待機ポートの Get-LlmRunningModel は空' '' (Get-LlmRunningModel $busy)
+} finally { $l.Stop() }
 Assert-Equal '閉じたあとのポートは空いている' $true (Test-LlmPortFree $busy)
+Assert-Equal '閉じたポートの Test-LlmServerRunning は $false' $false (Test-LlmServerRunning $busy)
 
 Write-Host '■ LlmPort：llama-server のポート'
 # 現地で変えるのは config.cmd だけ、を保つため、ポートも LLM_PORT で変えられるようにする（i261003-01）

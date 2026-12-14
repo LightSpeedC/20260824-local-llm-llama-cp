@@ -25,8 +25,8 @@ cc1.cmd で対話に使う手順と、試験スクリプトでモデルやエー
 | llama-server | `bin\llama.cpp\llama-server.exe` | 一度置いたものを使い続ける。起動のたびにダウンロードはしない（git 管理外） |
 | モデル | `C:\AI-models\<作者>\<名前>-GGUF\` | 起動のたびにディスクから読むだけ。追加の取得は `tools\10_setup\download-models.cmd` |
 | 差し替えたテンプレート | `tools\50_run\templates\` | Ministral 2 本・Bonsai・Qwen3.5-9B 用 |
-| ルールなしのホーム | `W:\temp\cc1-home`（cc1）<br>`W:\temp\llama-cp-home`（試験） | 無ければ自動で作る |
-| 試験の作業用コピー | `W:\temp\llama-cp-sandbox` | 1 問ごとに中身を消して作り直す |
+| ルールなしのホーム | `C:\work\temp\cc1-home`（cc1）<br>`C:\work\temp\llama-cp-home`（試験） | 無ければ自動で作る |
+| 試験の作業用コピー | `C:\work\temp\llama-cp-sandbox` | 1 問ごとに中身を消して作り直す |
 | 試験の記録 | `logs\test-cc-tools\`・`logs\test-agents\` | git 管理外 |
 
 ## 2. 設定の中身
@@ -68,7 +68,7 @@ cc1.cmd で対話に使う手順と、試験スクリプトでモデルやエー
 | `API_TIMEOUT_MS` | 1 回の要求を待つ長さ。`cc1.cmd` は 3600000（1 時間） |
 | `CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC` | `1` |
 | `CLAUDE_CODE_ATTRIBUTION_HEADER` | `0`。ホームを替えるとプロジェクトの `.claude/settings.json` しか効かないため、`cc1.cmd` でも渡す |
-| `USERPROFILE`・`HOME` | **プロジェクトの外にある空のフォルダ**（`cc1.cmd` は `W:\temp\cc1-home`）。共通ルール・メモリ・フックを読ませない |
+| `USERPROFILE`・`HOME` | **プロジェクトの外にある空のフォルダ**（`cc1.cmd` は `C:\work\temp\cc1-home`）。共通ルール・メモリ・フックを読ませない |
 
 > [!WARNING]
 > **空のホームも試験の作業フォルダも、プロジェクトの中に置かない。** 中に置くと、モデルがプロジェクトの場所を推測し、本物のファイルに読み書きしにいく（理由は[試験結果の第 5 章](../01_research/r260929-01-AIエージェントの試験結果.md#5-効いた設定とその理由)）。
@@ -108,7 +108,7 @@ tools\50_run\test-cc-tools.cmd -MaxSizeGB 20 -UseTemplates -ExtraArgs "--reasoni
 |---|---|
 | `-Only` | 試すモデル。ファイル名の一部をカンマ区切りで書く |
 | `-MaxSizeGB` | このサイズ未満を対象にする（既定 10） |
-| `-WithRules` | ルールあり（利用者の `CLAUDE.md`・メモリ・フックを読ませる）。**付けると最初の要求が 2 倍以上になり、1 往復に数分かかる**。既定はルールなしで、ホームを `W:\temp\llama-cp-home` にする。`-NoRules` は、これまでの流し方との互換のために残してあり、付けても同じ |
+| `-WithRules` | ルールあり（利用者の `CLAUDE.md`・メモリ・フックを読ませる）。**付けると最初の要求が 2 倍以上になり、1 往復に数分かかる**。既定はルールなしで、ホームを `C:\work\temp\llama-cp-home` にする。`-NoRules` は、これまでの流し方との互換のために残してあり、付けても同じ |
 | `-UseTemplates` | 差し替えたテンプレートがあるモデルはそれを使う |
 | `-ExtraArgs` | llama-server に足す引数。`"--reasoning off"` で思考を切る |
 | `-TimeoutSec` | 1 問を待つ秒数（既定 600） |
@@ -122,7 +122,7 @@ tools\50_run\test-cc-tools.cmd -MaxSizeGB 20 -UseTemplates -ExtraArgs "--reasoni
 
 ## 5. ほかのエージェントの試験を流す
 
-Pi・OpenCode・Aider・Codex CLI を、同じ 2 問で試す。各エージェントの設定は `W:\temp\llama-cp-agent-home\` に書き、いつもの設定には触れない。
+Pi・OpenCode・Aider・Codex CLI を、同じ 2 問で試す。各エージェントの設定は `C:\work\temp\llama-cp-agent-home\` に書き、いつもの設定には触れない。
 
 ```batch
 tools\50_run\test-agents.cmd -Agent pi -Only "Nemotron,Qwen3-4B-Thinking" -UseTemplates -ExtraArgs "--reasoning off"
