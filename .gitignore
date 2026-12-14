@@ -24,3 +24,6 @@ bin/
 
 # ショートカット
 *.lnk
+
+# local settings for each PC
+/config.cmd
