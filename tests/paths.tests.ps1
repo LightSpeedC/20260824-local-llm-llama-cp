@@ -56,6 +56,16 @@ Assert-Equal 'LLM_PORT が無ければ 11434' '11434' (powershell -NoProfile -Co
 $env:LLM_PORT = '18081'
 try { Assert-Equal 'LLM_PORT があればその値' '18081' (powershell -NoProfile -Command ". '$pathsPs1'; `$LlmPort") } finally { $env:LLM_PORT = $null }
 
+Write-Host '■ LlmHost：llama-server が待ち受けるアドレス（i261215-01）'
+$env:LLM_HOST = $null
+Assert-Equal 'LLM_HOST が無ければ 127.0.0.1（この PC だけ）' '127.0.0.1' (powershell -NoProfile -Command ". '$pathsPs1'; `$LlmHost")
+$env:LLM_HOST = '0.0.0.0,::'
+try { Assert-Equal 'LLM_HOST があればその値' '0.0.0.0,::' (powershell -NoProfile -Command ". '$pathsPs1'; `$LlmHost") } finally { $env:LLM_HOST = $null }
+Assert-Equal '127.0.0.1 なら接続先は 1 つ' 'http://127.0.0.1:18081/v1' ((Get-LlmListenUrls '127.0.0.1' 18081) -join ' ')
+$ips = @('192.0.2.10', '2001:db8::10')
+Assert-Equal '0.0.0.0,:: なら IPv4 と IPv6 の接続先' 'http://192.0.2.10:18081/v1 http://[2001:db8::10]:18081/v1' ((Get-LlmListenUrls '0.0.0.0,::' 18081 $ips) -join ' ')
+Assert-Equal '0.0.0.0 だけなら IPv4 だけ' 'http://192.0.2.10:18081/v1' ((Get-LlmListenUrls '0.0.0.0' 18081 $ips) -join ' ')
+
 Write-Host '■ PWD：Bash から引き継いだ PWD を、エージェントに渡さない'
 # Bash から起動すると、環境変数 PWD（呼んだ側のフォルダ）が子に引き継がれる。OpenCode 1.19.0 は実際の作業フォルダではなく PWD を見て、
 # 書くファイルの置き場を決める。作業用のコピーではなくプロジェクトの root に書かれ、判定は「作成なし」になった（i261014-01）

@@ -223,7 +223,7 @@ footer a{color:var(--navy2, #2f5fbf);background:transparent;}
 	<div class="inner">
 		<h1>start-agent の使い方</h1>
 		<div class="lead">cmd から start-agent.cmd を叩き、一覧からモデルとエージェント (Claude Code・Pi・OpenCode) を選んで、llama-server と一緒に起動する</div>
-		<div class="date">📅 作成: 2026-11-15 / 更新: 2026-11-15</div>
+		<div class="date">📅 作成: 2026-11-15 / 更新: 2026-12-15</div>
 	</div>
 </div>
 
@@ -257,7 +257,7 @@ footer a{color:var(--navy2, #2f5fbf);background:transparent;}
 <tr><td class="nowrap"><code>claude-exe</code></td><td>単体の <code>bin/claude/claude.exe</code></td><td>npm を使わない Claude Code (配布物の形)</td></tr>
 <tr><td class="nowrap"><code>pi</code></td><td>Pi</td><td>ローカルのモデルで Pi を使う</td></tr>
 <tr><td class="nowrap"><code>opencode</code></td><td>OpenCode</td><td>ローカルのモデルで OpenCode を使う</td></tr>
-<tr><td class="nowrap"><code>server</code></td><td>llama-server だけ</td><td>自分で用意したクライアントから、<code>http://127.0.0.1:&lt;ポート&gt;/v1</code> に繋ぐ。止めるときは Ctrl+C</td></tr>
+<tr><td class="nowrap"><code>server</code></td><td>llama-server だけ</td><td>自分で用意したクライアントから、<code>http://127.0.0.1:&lt;ポート&gt;/v1</code> に繋ぐ。別の PC から繋ぐときは <code>LLM_HOST</code>。止めるときは Ctrl+C</td></tr>
 <tr><td class="nowrap"><code>bench</code></td><td><code>llama-bench</code></td><td>Vulkan 版と CPU 版で、同じモデルの速さを測る (<code>pp512</code> が入力の処理、<code>tg64</code> が生成。どちらも 1 秒あたりのトークン数)</td></tr>
 </tbody>
 </table>
@@ -314,7 +314,7 @@ footer a{color:var(--navy2, #2f5fbf);background:transparent;}
 </ol>
 <h2>llama-server の設定</h2>
 <p>
-試験と同じ設定で立てる。思考なし (<code>--reasoning off</code>)、並列 1 (<code>-np 1</code>)、KV キャッシュは q8_0、Flash Attention あり、待受けは <code>127.0.0.1</code> だけ。
+試験と同じ設定で立てる。思考なし (<code>--reasoning off</code>)、並列 1 (<code>-np 1</code>)、KV キャッシュは q8_0、Flash Attention あり、待受けは <code>127.0.0.1</code> だけ (<code>-Agent server</code> は <code>LLM_HOST</code> で変えられる)。
 <code>tools/50_run/templates/&lt;モデル名&gt;.jinja</code> があれば、チャットテンプレートを差し替えて使う。
 </p>
 <h2>使う llama.cpp</h2>
@@ -330,6 +330,7 @@ footer a{color:var(--navy2, #2f5fbf);background:transparent;}
 <tbody>
 <tr><td class="nowrap"><code>LLM_MODEL_DIR</code></td><td>モデルを探す場所</td><td><code>C:\AI-models</code></td></tr>
 <tr><td class="nowrap"><code>LLM_PORT</code></td><td>llama-server のポート。<code>config.cmd</code> に無ければ、同じ名前の環境変数も読む</td><td class="num">11434</td></tr>
+<tr><td class="nowrap"><code>LLM_HOST</code></td><td><code>-Agent server</code> が待ち受けるアドレス。<code>0.0.0.0,::</code> で IPv4 と IPv6 の両方を受け、起動すると接続先を表示する。API キーは付けないので、届く相手は誰でも使える。この PC のファイアウォールで受信の許可が要る</td><td><code>127.0.0.1</code></td></tr>
 <tr><td class="nowrap"><code>LLM_BACKEND</code></td><td>使う llama.cpp</td><td><code>llama.cpp</code></td></tr>
 <tr><td class="nowrap"><code>LLM_WORK_DIR</code></td><td>エージェントの作業・ホームを置く場所</td><td>未設定 (<code>C:\work\temp</code>)</td></tr>
 </tbody>

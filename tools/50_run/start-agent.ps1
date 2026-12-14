@@ -89,11 +89,12 @@ if ($Agent -eq 'server') {
 	$ngl = Get-LlmGpuArgs $backend $m.Length $llmDevices
 	$tpl = Join-Path $PSScriptRoot "templates/$name.jinja"
 	$tplArg = if (Test-Path $tpl) { "--chat-template-file `"$tpl`"" } else { '' }
-	$argList = "-m `"$($m.FullName)`" -c $Ctx -np 1 $ngl -nkvo -ctk q8_0 -ctv q8_0 -fa on $tplArg --reasoning off --alias $name --host 127.0.0.1 --port $Port"
+	$argList = "-m `"$($m.FullName)`" -c $Ctx -np 1 $ngl -nkvo -ctk q8_0 -ctv q8_0 -fa on $tplArg --reasoning off --alias $name --host `"$LlmHost`" --port $Port"
 	Write-Host "モデル: $name"
 	Write-Host "llama.cpp: $backend"
 	Write-Host 'llama-server を開きます。止めるときは Ctrl+C'
-	Write-Host "接続先: http://127.0.0.1:$Port/v1"
+	foreach ($u in Get-LlmListenUrls $LlmHost $Port) { Write-Host "接続先: $u" }
+	if ($LlmHost -ne '127.0.0.1') { Write-Host '注意: API キーなしで公開しています。届く相手は誰でも使えます' }
 	Start-Process -FilePath $exe -ArgumentList $argList -NoNewWindow -Wait
 	return
 }

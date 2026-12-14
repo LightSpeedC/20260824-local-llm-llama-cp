@@ -45,6 +45,25 @@ if ($llmWork) {
 $LlmBackend = Get-LlmSetting 'LLM_BACKEND' 'llama.cpp'
 # llama-server のポート。各スクリプトの -Port を省いたときに使う。既定は Ollama と同じ 11434
 $LlmPort = [int](Get-LlmSetting 'LLM_PORT' '11434')
+# start-agent の -Agent server が待ち受けるアドレス（i261215-01）。既定はこの PC だけ
+# 別の PC から使うときは 0.0.0.0,::（IPv4 と IPv6 の両方。複数並べると :: は IPv6 だけを受ける）
+$LlmHost = Get-LlmSetting 'LLM_HOST' '127.0.0.1'
+# 待ち受けるアドレスから、接続先の URL を作る。$addresses はこの PC のアドレス（省くと調べる）
+function Get-LlmListenUrls([string]$listen, [int]$port, [string[]]$addresses) {
+	$hosts = @($listen.Split(',') | ForEach-Object { $_.Trim() } | Where-Object { $_ })
+	if ($null -eq $addresses -and ($hosts -contains '0.0.0.0' -or $hosts -contains '::')) {
+		# リンクローカルと一時アドレスは、接続先として案内しない
+		$addresses = @(Get-NetIPAddress -ErrorAction SilentlyContinue | Where-Object {
+				$_.AddressState -eq 'Preferred' -and $_.IPAddress -notmatch '^(127\.|169\.254\.|fe80:|::1$)' -and $_.SuffixOrigin -ne 'Random'
+			} | Sort-Object AddressFamily | ForEach-Object { $_.IPAddress })
+	}
+	$list = @(foreach ($h in $hosts) {
+			if ($h -eq '0.0.0.0') { $addresses | Where-Object { $_ -notmatch ':' } }
+			elseif ($h -eq '::') { $addresses | Where-Object { $_ -match ':' } }
+			else { $h }
+		})
+	foreach ($a in $list) { if ($a -match ':') { "http://[$a]:$port/v1" } else { "http://${a}:$port/v1" } }
+}
 # エージェントの出力ファイルを読む。時間切れで止めた後も子プロセスが開いたままのことがあるので、
 # ほかのプロセスが開いていても読める開き方にし、読めなければ何回かやり直す。それでも駄目なら空を返す
 function Read-LlmText([string]$path) {
