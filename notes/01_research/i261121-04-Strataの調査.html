@@ -19,10 +19,11 @@
 	--soft:#f2f5fb;
 }
 .ch01{--accent:hsl(280,78%,25%);--accent2:hsl(280,58%,55%);--soft:hsl(280,28%,95%);}
-.ch02{--accent:hsl(210,78%,25%);--accent2:hsl(210,58%,55%);--soft:hsl(210,28%,95%);}
-.ch03{--accent:hsl(140,78%,25%);--accent2:hsl(140,58%,55%);--soft:hsl(140,28%,95%);}
-.ch04{--accent:hsl(70,78%,25%);--accent2:hsl(70,58%,55%);--soft:hsl(70,28%,95%);}
-.ch05{--accent:hsl(0,78%,25%);--accent2:hsl(0,58%,55%);--soft:hsl(0,28%,95%);}
+.ch02{--accent:hsl(224,78%,25%);--accent2:hsl(224,58%,55%);--soft:hsl(224,28%,95%);}
+.ch03{--accent:hsl(168,78%,25%);--accent2:hsl(168,58%,55%);--soft:hsl(168,28%,95%);}
+.ch04{--accent:hsl(112,78%,25%);--accent2:hsl(112,58%,55%);--soft:hsl(112,28%,95%);}
+.ch05{--accent:hsl(56,78%,25%);--accent2:hsl(56,58%,55%);--soft:hsl(56,28%,95%);}
+.ch06{--accent:hsl(0,78%,25%);--accent2:hsl(0,58%,55%);--soft:hsl(0,28%,95%);}
 
 *{box-sizing:border-box;}
 body{
@@ -214,6 +215,7 @@ footer{
 		<li class="ch03"><a href="#ch03">対応する機器・モデル・API</a></li>
 		<li class="ch04"><a href="#ch04">取得したファイル</a></li>
 		<li class="ch05"><a href="#ch05">この PC と閉域網で使えるか</a></li>
+		<li class="ch06"><a href="#ch06">ソースで確かめた結果 (兄弟プロジェクトの調査)</a></li>
 	</ol>
 </div>
 
@@ -255,14 +257,14 @@ Strata (Niko1221 のローカル推論エンジン) を段階的に調べる課�
 <tr><td class="nowrap">0.2.13</td><td class="nowrap">11-09</td><td>ggml のソースを <code>third_party/strata-ggml</code> に持ち、エンジンのビルドに llama.cpp のダウンロードが要らなくなった</td></tr>
 <tr><td class="nowrap">0.2.14</td><td class="nowrap">11-15</td><td>NVIDIA・AMD の入力処理を Strata の自前カーネルに。<code>-DSTRATA_MMQ=ON</code> で従来の llama.cpp 経路も残る。画像の読み取りと Mac の CPU の専門家カーネルは、まだ llama.cpp / ggml 由来</td></tr>
 <tr><td class="nowrap">0.2.15</td><td class="nowrap">11-16</td><td>アプリは llama.cpp の <code>llama-server</code> を起動しなくなった (0.2.14 までは、手元の GGUF を追加すると PC 上で見つかった <code>llama-server</code> で読み込めた)</td></tr>
-<tr><td class="nowrap">0.2.16</td><td class="nowrap">11-18</td><td>「NVIDIA・AMD・Intel Arc・Mac のエンジンは、ggml も llama.cpp の行列カーネルも使わない Strata 自前のコード」とある。画像読み取りも自前になった。ビルドに ggml のソースが残るかは未確認 (0.2.17 のノートに ggml のコンパイラ設定への言及がある)</td></tr>
+<tr><td class="nowrap">0.2.16</td><td class="nowrap">11-18</td><td>「NVIDIA・AMD・Intel Arc・Mac のエンジンは、ggml も llama.cpp の行列カーネルも使わない Strata 自前のコード」とある。画像読み取りも自前になった。ビルドに ggml のソースが残るかは、第 6 章で解決 (release のエンジンはビルドしない)</td></tr>
 </tbody>
 </table>
 </div>
 <ul>
-<li>結論 (リリースノートに基づく): <strong>0.2.16 以降、エンジンの行列カーネルは自前に移った</strong>。ビルドに ggml のソースが残るか、オプトインの画像生成 (stable-diffusion.cpp) が残るかは未確認。「0.2.2 時点で一部を使う」の記述は古い</li>
+<li>結論 (リリースノートに基づく): <strong>0.2.16 以降、エンジンの行列カーネルは自前に移った</strong>。release のエンジンは ggml のソースをビルドしない (第 6 章)。オプトインの画像生成 (stable-diffusion.cpp) が残るかは未確認。「0.2.2 時点で一部を使う」の記述は古い</li>
 <li>これは、b12359 の llama-server とは別の実装なので、<strong>モデルの対応・出力の差・不具合は、llama.cpp の成果をそのまま当てられない</strong>。0.2.14 のノートにも「答えは 0.2.13 と一部の語が変わりうる」とある</li>
-<li>独自の <code>.pack</code> 形式のファイルを作って使う (0.2.16 のノートに <code>...strata1.q4_0-selq4.pack</code> 等が出る)。手持ちの GGUF から作る処理がある (確かめていない)。0.2.11 のノートは GGUF をそのまま読めると書いており、どの版から <code>.pack</code> が必須かは未確認</li>
+<li>独自の <code>.pack</code> 形式のファイルを作って使う (0.2.16 のノートに <code>...strata1.q4_0-selq4.pack</code> 等が出る)。手持ちの GGUF から作る処理がある (確かめていない)。0.2.11 のノートは GGUF をそのまま読めると書いており、対応構造の GGUF からは <code>.pack</code> を自動生成する (第 6 章)</li>
 </ul>
 </section>
 
@@ -274,8 +276,8 @@ Strata (Niko1221 のローカル推論エンジン) を段階的に調べる課�
 <thead><tr><th class="nowrap">項目</th><th>内容</th><th class="nowrap">確かさ</th></tr></thead>
 <tbody>
 <tr><td class="nowrap">機器</td><td>NVIDIA・AMD・Intel Arc・Mac。ただし Intel 向けは 0.2.17 の資産に Linux (SYCL) 版だけで、Windows 向けの Intel エンジンは資産に無い。リリースノートに DGX Spark (linux-aarch64) も出る</td><td><span class="badge b-ok">確認</span>0.2.11・0.2.16 のノート</td></tr>
-<tr><td class="nowrap">モデル</td><td>Qwen3.8-Flash-Next の系列が中心。DeepSeek V4.1-Flash 系の対応もリリース題に出る (0.2.4・0.2.7)。Unsloth の GGUF 7 種 (Dynamic v3.1) を 0.2.11 から、アプリ・ターミナル・手元のフォルダ (「Use a local GGUF…」) から動かせる</td><td><span class="badge b-ok">確認</span>ノート。他のモデルは<span class="badge b-none">未確認</span></td></tr>
-<tr><td class="nowrap">API</td><td>リポジトリの説明に「OpenAI/Anthropic API on localhost」とあり、0.2.17 のノートに <code>/v1/models</code> の記述がある。OpenAI の Responses API への対応は、第三者の紹介のみ</td><td><span class="badge b-ok">確認</span>OpenAI/Anthropic 互換。Responses API は<span class="badge b-none">未確認</span></td></tr>
+<tr><td class="nowrap">モデル</td><td>Qwen3.8-Flash-Next の系列が中心。DeepSeek V4.1-Flash 系の対応もリリース題に出る (0.2.4・0.2.7)。Unsloth の GGUF 7 種 (Dynamic v3.1) を 0.2.11 から、アプリ・ターミナル・手元のフォルダ (「Use a local GGUF…」) から動かせる</td><td><span class="badge b-ok">確認</span>ノート (0.2.11 時点の記述。0.2.15 で llama-server 経路は消えた。実際に変換なしで読める構造は第 6 章)</td></tr>
+<tr><td class="nowrap">API</td><td>リポジトリの説明に「OpenAI/Anthropic API on localhost」とあり、0.2.17 のノートに <code>/v1/models</code> の記述がある。ソースに <code>/v1/chat/completions</code>・<code>/v1/responses</code>・<code>/v1/messages</code> がある (第 6 章)</td><td><span class="badge b-ok">確認</span>ソースの記述。動かしてはいない</td></tr>
 <tr><td class="nowrap">速度の主張</td><td>RTX 5070 12 GB・Tesla V100 2 枚・Radeon R9700 などの測定がノートにある。自前の測定で、版ごとの差を示す</td><td><span class="badge b-warn">参考</span>作者自身の測定。この PC では測っていない</td></tr>
 </tbody>
 </table>
@@ -303,7 +305,7 @@ Strata (Niko1221 のローカル推論エンジン) を段階的に調べる課�
 <ul>
 <li>SHA-256: <code>04df7692a90573978219a4475a93953d2300dc3c46cab30cfe968f4a04611b8c</code>。リリースの資産が持つ digest と、<code>SHA256SUMS.txt</code> の両方に一致した <span class="badge b-ok">確認</span></li>
 <li>Windows のコード署名の有無は見ていない <span class="badge b-none">未確認</span> (資産に <code>.exe.sig</code> があるが、更新用の署名と思われる)</li>
-<li>0.2.15 のノートによると、エンジンが PC に無いときは、アプリが<strong>インストールのときにエンジンと画像読み取りの部品 (<code>mmproj-F16.gguf</code>、899,283,584 B) をダウンロードする</strong> (0.2.15 時点の記述。0.2.16 で画像読み取りは自前になり、0.2.17 で何を取るかは、資産の <code>install-manifest.txt</code> で確かめられる)。このインストーラ 1 つでは、ネットなしの導入にならない可能性が高い (0.2.16・0.2.17 のノートに、足りないファイルの一覧と置き方を出すオフラインの手引きがあるため)</li>
+<li>0.2.15 のノートによると、エンジンが PC に無いときは、アプリが<strong>インストールのときにエンジンと画像読み取りの部品 (<code>mmproj-F16.gguf</code>、899,283,584 B) をダウンロードする</strong> (0.2.15 時点の記述。0.2.16 で画像読み取りは自前になり、0.2.17 で何を取るかは、資産の <code>install-manifest.txt</code> で確かめられる)。このインストーラ 1 つでは、ネットなしの導入にならない可能性が高い (0.2.17 のソースでは、エンジンは初回起動で取得する。持ち込む手順は第 6 章)</li>
 </ul>
 </section>
 
@@ -315,16 +317,45 @@ Strata (Niko1221 のローカル推論エンジン) を段階的に調べる課�
 <thead><tr><th class="nowrap">問い</th><th>今わかっていること</th><th class="nowrap">判定</th></tr></thead>
 <tbody>
 <tr><td class="nowrap">この PC (NVIDIA) で動くか</td><td>NVIDIA は対応機器。この PC の GPU・ドライバと版の相性は、動かして見るまで分からない</td><td><span class="badge b-none">未確認</span>段階 2 の起動で確かめる</td></tr>
-<tr><td class="nowrap">手持ちのモデルを読めるか</td><td>対応は Qwen3.8-Flash-Next 系が中心。今の 18 本 (gemma・LFM・Nemotron など) の対応は、ノートからは読めない</td><td><span class="badge b-warn">厳しい見込み</span></td></tr>
-<tr><td class="nowrap">閉域網 (Iris Xe) で動くか</td><td>Intel の内蔵 GPU は対応機器に無い。CPU だけの動きは、探した範囲では記述が見つからない</td><td><span class="badge b-ng">見込み薄</span>確かめていない</td></tr>
-<tr><td class="nowrap">ネットなしで導入できるか</td><td>0.2.16・0.2.17 のノートに、ネットが無いときに足りないファイルの一覧と置き方を出す記述がある (オフラインの手引き)。手作業で足せる作りと読める</td><td><span class="badge b-warn">要確認</span></td></tr>
+<tr><td class="nowrap">手持ちのモデルを読めるか</td><td>ソースでは、変換なしで読む構造は 2 つだけで、ほかは拒否される (第 6 章)。今の 18 本 (gemma・LFM・Nemotron など) は、読めない見込み</td><td><span class="badge b-ng">読めない見込み</span>ソースの記述。動かしてはいない</td></tr>
+<tr><td class="nowrap">閉域網 (Iris Xe) で動くか</td><td>Intel の内蔵 GPU は対応機器に無い。ソースの文書は、Intel UHD・Iris だけの PC では使えないと書く (第 6 章)</td><td><span class="badge b-ng">動かない見込み</span>ソースの記述。動かしてはいない</td></tr>
+<tr><td class="nowrap">ネットなしで導入できるか</td><td>用意したエンジンを「I already have the file」で入れられる。専用のオフラインの手引きは無く、完全オフラインの検証記録も無い (第 6 章)</td><td><span class="badge b-warn">要確認</span>ソースの記述</td></tr>
 </tbody>
 </table>
 </div>
 <ul>
 <li>モデルの対応が、今のプロジェクトの主題 (小さなモデルでエージェントを動かす) と合うかが、最大の分かれ目。<strong>Qwen3.8-Flash-Next 系しか動かないなら、手持ちのモデルでの比較 (段階 3・4) が成り立たない</strong></li>
-<li>段階 2 (起動の確認) の最初に確かめること: (1) <code>.pack</code> を作らずに、手持ちの GGUF を読めるか、(2) 読めるモデルの範囲、(3) 起動するプロセスの数と後始末 (ローカルルール第 1 節)</li>
+<li>段階 2 (起動の確認) の最初に確かめること: (1) 対応構造の GGUF からの <code>.pack</code> の自動生成と、非対応構造の拒否、(2) 読めるモデルの範囲、(3) 起動するプロセスの数と後始末 (ローカルルール第 1 節)</li>
 <li>決まっていない点 (課題に記録済み): 取得物の後始末・「閉域網で使えるか」の判定の基準・既存の試験 (llama-server 固定) をどこまで流用するか</li>
+</ul>
+</section>
+
+<!-- ============ 6 ============ -->
+<section class="ch06" id="ch06">
+<h1>ソースで確かめた結果 (兄弟プロジェクトの調査)</h1>
+<p>
+兄弟プロジェクト (Strata と llama.cpp のソース比較) の調査者が、Strata 0.2.17 のソースを読んだ結果。<strong>出どころは、兄弟の資料と、この課題の依頼への調査者の返事 (口頭の報告) の両方</strong>で、返事の内容は兄弟の資料に無いものが多い。ソースの記述は「観察」、読みからの推論は「推測」と分ける。調査者は実行・取得をしていない (この文書の第 4 章のインストーラは、こちらが取得した)。
+<strong>結論: Iris Xe の閉域 PC で、手持ちの小型 GGUF を動かす用途に、Strata 0.2.17 は向かない見込み。</strong>弱点は、Windows の CPU だけのエンジンが配布物にあるかを見ていないこと。
+</p>
+<div class="tablewrap">
+<table>
+<thead><tr><th class="nowrap">問い</th><th>ソースの記述 (観察)</th><th>読み (推測・未確認)</th></tr></thead>
+<tbody>
+<tr><td class="nowrap">読めるモデル</td><td>エンジンが変換なしで読む構造は <code>qwen4exp</code> (Qwen3.8-Flash-Next 系) と <code>qwen35moe</code> (Qwen3.6-35B-A3B) だけ。ほかは「this model type is not supported by the Strata engine」で拒否し、llama-server を Custom model API に登録するよう案内する。取り込み口は qwen3・gemma・llama・phi3 を通すが入口の検査だけで、LFM と Nemotron は取り込み口で断られる</td><td>gemma・Qwen3 の密なモデルは、登録できても動く保証が無い</td></tr>
+<tr><td class="nowrap">GGUF の直接読み</td><td>llama-server 経由の経路は 0.2.15 で消えた (0.2.14 までは可)。対応構造の GGUF なら、<code>strata launch --model-path</code> で渡せば、setup が <code>.pack</code> を自動生成する。llama-server を自分で別に立てて登録する経路は残るが、Strata の外のバイナリ</td><td>手持ちのファイルが対応構造のときだけ、直接読める</td></tr>
+<tr><td class="nowrap">GPU なしの PC</td><td>文書は、Intel UHD・Iris だけの PC には使えるグラフィックスカードが無いと書く。コードにも「This engine needs a graphics card to start.」がある。Windows 向けの Intel (SYCL) のエンジンは無い (対象表で none)。SYCL はビルドで実験扱いかつ既定 OFF。Intel は Linux の Arc A/B 系だけで、内蔵 Arc は未検証</td><td>Windows x64 の CPU だけのエンジンが配布物にあるかは、リリース成果物を見ていないので未確認</td></tr>
+<tr><td class="nowrap">ネットなしの導入</td><td><code>install-manifest.txt</code> はリポジトリに無く、取得元から取るファイル名の一覧として README に出るだけ。Windows のインストーラにエンジンは入らず、初回起動で取得する。「I already have the file」を選べば、用意したエンジンをネットなしで入れられる。モデルも手持ちを使える。専用のオフラインの手引きは無く、<code>--offline</code> は画像 URL などの外向きの通信を断るだけ</td><td>エンジンを別の PC で入手して持ち込めば、初回の数十 GB は避けられそう。setup が <code>.pack</code> の生成時に、ほかのダウンロード (画像読み取り用の約 1 GB など) をするかもしれない。完全オフラインの検証記録は無い</td></tr>
+<tr><td class="nowrap">画像読み取り</td><td>0.2.16 以降、<code>strata-vision</code> は自前の Qwen の画像部だけで、llama.cpp・mtmd・ggml をビルドもリンクもしない。<code>strata-llama</code> は、試験の基準のためだけに残り、<code>STRATA_VISION_ORACLES=ON</code> のときだけ使う (release の既定は OFF)</td><td>兄弟の資料の最初の版は、<code>strata-llama</code> の用途を「画像読み取り」と書いていたが、調査者が誤りと訂正した (口頭の報告。訂正後の資料は未読)。<code>strata-llama</code> の <code>UPSTREAM.md</code> の「strata-vision が使う」という文が古い、という読み</td></tr>
+<tr><td class="nowrap">訂正の扱い</td><td colspan="2">画像読み取りは、リリースノート 0.2.16 の「自前」と、口頭の報告が一致する。兄弟の資料の訂正を読んだら、この行を観察に上げる</td></tr>
+</tbody>
+</table>
+</div>
+<ul>
+<li>第 2 章への訂正: <code>strata-ggml</code> は試験の基準と <code>-DSTRATA_OWN_CPU_QUANT=OFF</code> のときの CPU 側だけで、release のエンジンはビルドしない。ビルドに ggml のソースが残るか、という未確認は解けた</li>
+<li>API: OpenAI 互換の <code>/v1/chat/completions</code>・<code>/v1/responses</code> と、Anthropic 互換の <code>/v1/messages</code> がソースにある。第 3 章で「Responses API は未確認」とした点は、ソースで確認できた</li>
+<li>導入の注意: 取得は <code>irm … | iex</code> 形式 (Windows) で実行前に検証しにくい。取得元は環境変数 <code>STRATA_FEED</code> で変えられる。ハッシュの照合の相手も同じ取得元なので、ハッシュだけでは改ざんを防げない。Linux の準備では、Python が無いと <code>sudo</code> で apt・dnf・pacman を実行する</li>
+<li>既定のポート: Strata は 8080 (127.0.0.1 のみ)</li>
+<li>この結果は、ソースを読んだもの。兄弟の clone に 0.2.16 のリリースノートは無い (第 2・3 章は、こちらがリリースのページから取得して読んだ)。兄弟の資料では、バックエンドの数と行番号が、サブエージェントの報告を元にしている</li>
 </ul>
 </section>
 
