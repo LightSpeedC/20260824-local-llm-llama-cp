@@ -18,8 +18,9 @@
 	--soft:#f2f5fb;
 }
 .ch01{--accent:hsl(280,78%,25%);--accent2:hsl(280,58%,55%);--soft:hsl(280,28%,95%);}
-.ch02{--accent:hsl(140,78%,25%);--accent2:hsl(140,58%,55%);--soft:hsl(140,28%,95%);}
-.ch03{--accent:hsl(0,78%,25%);--accent2:hsl(0,58%,55%);--soft:hsl(0,28%,95%);}
+.ch02{--accent:hsl(186.7,78%,25%);--accent2:hsl(186.7,58%,55%);--soft:hsl(186.7,28%,95%);}
+.ch03{--accent:hsl(93.3,78%,25%);--accent2:hsl(93.3,58%,55%);--soft:hsl(93.3,28%,95%);}
+.ch04{--accent:hsl(0,78%,25%);--accent2:hsl(0,58%,55%);--soft:hsl(0,28%,95%);}
 
 *{box-sizing:border-box;}
 body{
@@ -221,7 +222,7 @@ footer a{color:var(--navy2, #2f5fbf);background:transparent;}
 	<div class="inner">
 		<h1>ローカルルール — ローカルLLM 実行環境</h1>
 		<div class="lead">このプロジェクトでだけ通る決めごと。共通ルールと食い違うときはこちらが優先する</div>
-		<div class="date">📅 作成: 2026-09-29 / 更新: 2026-11-15</div>
+		<div class="date">📅 作成: 2026-09-29 / 更新: 2026-11-21</div>
 	</div>
 </div>
 
@@ -265,6 +266,17 @@ footer a{color:var(--navy2, #2f5fbf);background:transparent;}
 	<li><strong>載せるファイルは、自分が変えたものを名指しする</strong>。<code>git add -A</code> ・ <code>git add .</code> ・ <code>git commit -a</code> は使わない (共通ルールのまま)</li>
 	<li><strong>区切りごとに、適切な単位に分けて commit する</strong></li>
 	<li><strong>確かめずに行うのは、commit と push だけ</strong>。<code>git reset</code> ・ 履歴の書き換え (<code>--amend</code> ・ <code>--force</code>) は、共通ルールどおり、説明して確認を取る</li>
+</ul>
+</section>
+
+<section class="ch04" id="ch04">
+<h1>兄弟プロジェクトを読む</h1>
+<p>適用条件: 調査・照合のために、このプロジェクトの外のフォルダを見る必要が出たとき。</p>
+<ul>
+	<li><strong>読んでよい兄弟プロジェクト</strong>: <code>C:\work\research-local-llm-llama-cpp-strata</code> (Strata の調査)</li>
+	<li><strong>許可は読み取りだけ</strong>。書き込み・修正・実行はしない。直す必要が見つかったら、共通ルール「プロジェクトフォルダ外へのアクセス」のとおり、サンプルを自分の <code>tmp/</code> に置き、chat で依頼する</li>
+	<li><strong>確認なしで読んでよい</strong>。共通ルールの「外のフォルダは事前に確認」の例外</li>
+	<li><strong>兄弟プロジェクトの <code>.gitignore</code> で除外されたファイルは読まない</strong>。リンクは貼らない (共通ルールのまま)</li>
 </ul>
 </section>
 
