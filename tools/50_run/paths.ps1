@@ -150,11 +150,18 @@ function Get-LlmDevices([string]$llamaDir) {
 }
 function Resolve-LlmBackend([string]$name) {
 	if ($name -ne 'auto') { return $name }
-	$vk = Join-Path $LlmRoot 'bin/llama.cpp-b12359-vulkan/llama-server.exe'
-	if (Test-Path $vk) {
+	# 新しい版から順に、置いてあるものを使う（配布物は b12359 を同梱している）
+	$versions = 'b13264', 'b12359'
+	foreach ($v in $versions) {
+		$vk = Join-Path $LlmRoot "bin/llama.cpp-$v-vulkan/llama-server.exe"
+		if (-not (Test-Path $vk)) { continue }
 		$ErrorActionPreference = 'Continue'
 		$dev = & $vk --list-devices 2>&1 | Out-String
-		if ($dev -match 'Vulkan\d+:') { return 'llama.cpp-b12359-vulkan' }
+		if ($dev -match 'Vulkan\d+:') { return "llama.cpp-$v-vulkan" }
+		break
 	}
-	return 'llama.cpp-b12359-cpu'
+	foreach ($v in $versions) {
+		if (Test-Path (Join-Path $LlmRoot "bin/llama.cpp-$v-cpu/llama-server.exe")) { return "llama.cpp-$v-cpu" }
+	}
+	return "llama.cpp-$($versions[0])-cpu"
 }

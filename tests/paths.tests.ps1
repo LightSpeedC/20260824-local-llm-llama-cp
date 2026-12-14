@@ -112,6 +112,22 @@ Assert-Equal 'CPU 版は何も付けない' '' (Get-LlmGpuArgs 'llama.cpp-b11320
 Assert-Equal 'CUDA 版の 3.2GB 以下は -ngl 99' '-ngl 99' (Get-LlmGpuArgs 'llama.cpp' 3GB '')
 Assert-Equal 'CUDA 版の 3.2GB を超えるものは自動配置' '' (Get-LlmGpuArgs 'llama.cpp' 5GB '')
 
+Write-Host '■ Resolve-LlmBackend：auto が使う版'
+# 新しい版を先に使う。配布物のように古い版しか無い置き場では、古い版に戻る
+$realRoot = $LlmRoot
+$LlmRoot = Join-Path $root 'tmp/tests-backend'
+if (Test-Path $LlmRoot) { Remove-Item $LlmRoot -Recurse -Force }
+try {
+	foreach ($b in 'llama.cpp-b12359-cpu') { New-Item -ItemType File -Force (Join-Path $LlmRoot "bin/$b/llama-server.exe") | Out-Null }
+	Assert-Equal '古い版しか無ければ b12359' 'llama.cpp-b12359-cpu' (Resolve-LlmBackend 'auto')
+	New-Item -ItemType File -Force (Join-Path $LlmRoot 'bin/llama.cpp-b13264-cpu/llama-server.exe') | Out-Null
+	Assert-Equal '両方あれば b13264' 'llama.cpp-b13264-cpu' (Resolve-LlmBackend 'auto')
+	Assert-Equal '名前を指定したら、そのまま' 'llama.cpp' (Resolve-LlmBackend 'llama.cpp')
+} finally {
+	Remove-Item $LlmRoot -Recurse -Force
+	$LlmRoot = $realRoot
+}
+
 Write-Host ''
 Write-Host "合格 $script:passed 件 / 不合格 $script:failed 件"
 if ($script:failed) { exit 1 }

@@ -67,7 +67,7 @@ if (-not $existingServer) {
 
 if ($Agent -eq 'bench') {
 	if (-not $m) { throw "bench の実行にはモデルのファイルが必要です" }
-	foreach ($b in 'llama.cpp-b12359-vulkan', 'llama.cpp-b12359-cpu') {
+	foreach ($b in 'llama.cpp-b13264-vulkan', 'llama.cpp-b13264-cpu') {
 		$bench = Join-Path $LlmRoot "bin/$b/llama-bench.exe"
 		if (-not (Test-Path $bench)) { continue }
 		Write-Host "=== $b / $name"
