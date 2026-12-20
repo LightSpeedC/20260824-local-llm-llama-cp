@@ -10,3 +10,6 @@ rem 固定するときは llama.cpp-b12359-vulkan / llama.cpp-b12359-cpu / llama.cpp-b1
 set "LLM_BACKEND=auto"
 rem llama-server のポート。ほかのプログラムが 11434 を使っていて起動できないときだけ書き換える（例: set "LLM_PORT=11435"）
 set "LLM_PORT=11434"
+rem start-agent -Agent server が待ち受けるアドレス。0.0.0.0,:: は IPv4 と IPv6 の両方（API キーなしで、届く相手は誰でも使える）
+rem この PC だけにするときは 127.0.0.1 に書き換える
+set "LLM_HOST=0.0.0.0,::"
