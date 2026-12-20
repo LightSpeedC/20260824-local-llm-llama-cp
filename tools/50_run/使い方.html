@@ -223,7 +223,7 @@ footer a{color:var(--navy2, #2f5fbf);background:transparent;}
 	<div class="inner">
 		<h1>start-agent の使い方</h1>
 		<div class="lead">cmd から start-agent.cmd を叩き、一覧からモデルとエージェント (Claude Code・Pi・OpenCode) を選んで、llama-server と一緒に起動する</div>
-		<div class="date">📅 作成: 2026-11-15 / 更新: 2026-12-15</div>
+		<div class="date">📅 作成: 2026-11-15 / 更新: 2026-12-21</div>
 	</div>
 </div>
 
@@ -317,6 +317,26 @@ footer a{color:var(--navy2, #2f5fbf);background:transparent;}
 試験と同じ設定で立てる。思考なし (<code>--reasoning off</code>)、並列 1 (<code>-np 1</code>)、KV キャッシュは q8_0、Flash Attention あり、待受けは <code>127.0.0.1</code> だけ (<code>-Agent server</code> は <code>LLM_HOST</code> で変えられる)。
 <code>tools/50_run/templates/&lt;モデル名&gt;.jinja</code> があれば、チャットテンプレートを差し替えて使う。
 </p>
+<h2>別の PC から繋ぐ</h2>
+<p><code>config.cmd</code> に <code>set LLM_HOST=0.0.0.0,::</code> を書いてから <code>-Agent server</code> で起動すると、IPv4 と IPv6 の両方で待ち受ける。起動すると、この PC のアドレスごとの接続先を表示する。</p>
+<div class="tablewrap">
+<table>
+<thead><tr><th>種類</th><th>接続先 (アドレスは例)</th></tr></thead>
+<tbody>
+<tr><td class="nowrap">IPv4</td><td><code>http://192.0.2.10:11434/v1</code></td></tr>
+<tr><td class="nowrap">IPv6</td><td><code>http://[2001:db8::10]:11434/v1</code> (アドレスを <code>[ ]</code> で囲み、後ろに <code>:ポート</code>)</td></tr>
+<tr><td class="nowrap">チャット画面</td><td>ブラウザで <code>http://192.0.2.10:11434</code> または <code>http://[2001:db8::10]:11434</code> を開く</td></tr>
+</tbody>
+</table>
+</div>
+<pre><code class="language-batch">curl http://192.0.2.10:11434/v1/models
+curl -g "http://[2001:db8::10]:11434/v1/models"</code></pre>
+<ul>
+	<li>curl で IPv6 を書くときは <code>-g</code> を付ける。<code>[ ]</code> を、curl が範囲指定と読まないようにするため</li>
+	<li>接続先に使うのは、この PC の IPv6 のうち <code>fe80:</code> で始まらないもの。<code>fe80:</code> (リンクローカル) は、表示しない</li>
+	<li>この PC のファイアウォールで、ポート (既定は 11434) の受信を許可しておく。ping を通すなら ICMP も許可する</li>
+	<li>API キーは付けない。届く相手は誰でも使えるので、許可する相手を同じサブネットに絞ることを勧める</li>
+</ul>
 <h2>使う llama.cpp</h2>
 <p><code>config.cmd</code> の <code>LLM_BACKEND</code> で決める。無ければ、既定の <code>bin/llama.cpp</code> (CUDA 版) を使う。</p>
 <ul>
