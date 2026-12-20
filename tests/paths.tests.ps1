@@ -57,10 +57,19 @@ $env:LLM_PORT = '18081'
 try { Assert-Equal 'LLM_PORT があればその値' '18081' (powershell -NoProfile -Command ". '$pathsPs1'; `$LlmPort") } finally { $env:LLM_PORT = $null }
 
 Write-Host '■ LlmHost：llama-server が待ち受けるアドレス（i261215-01）'
-$env:LLM_HOST = $null
-Assert-Equal 'LLM_HOST が無ければ 127.0.0.1（この PC だけ）' '127.0.0.1' (powershell -NoProfile -Command ". '$pathsPs1'; `$LlmHost")
-$env:LLM_HOST = '0.0.0.0,::'
-try { Assert-Equal 'LLM_HOST があればその値' '0.0.0.0,::' (powershell -NoProfile -Command ". '$pathsPs1'; `$LlmHost") } finally { $env:LLM_HOST = $null }
+# この PC の config.cmd に左右されないよう、config.cmd の無い仮の root に paths.ps1 を写して読む
+$fakeRoot = Join-Path $root 'tmp/tests-host'
+$fakePs1 = Join-Path $fakeRoot 'tools/50_run/paths.ps1'
+New-Item -ItemType Directory -Force (Split-Path $fakePs1) | Out-Null
+Copy-Item $pathsPs1 $fakePs1 -Force
+try {
+	$env:LLM_HOST = $null; $env:LLM_BACKEND = $null
+	Assert-Equal 'LLM_HOST が無ければ 0.0.0.0,::（IPv4 と IPv6 の両方）' '0.0.0.0,::' (powershell -NoProfile -Command ". '$fakePs1'; `$LlmHost")
+	Assert-Equal 'LLM_BACKEND が無ければ auto' 'auto' (powershell -NoProfile -Command ". '$fakePs1'; `$LlmBackend")
+	$env:LLM_HOST = '127.0.0.1'; $env:LLM_BACKEND = 'llama.cpp'
+	Assert-Equal 'LLM_HOST があればその値' '127.0.0.1' (powershell -NoProfile -Command ". '$fakePs1'; `$LlmHost")
+	Assert-Equal 'LLM_BACKEND があればその値' 'llama.cpp' (powershell -NoProfile -Command ". '$fakePs1'; `$LlmBackend")
+} finally { $env:LLM_HOST = $null; $env:LLM_BACKEND = $null; Remove-Item $fakeRoot -Recurse -Force }
 Assert-Equal '127.0.0.1 なら接続先は 1 つ' 'http://127.0.0.1:18081/v1' ((Get-LlmListenUrls '127.0.0.1' 18081) -join ' ')
 $ips = @('192.0.2.10', '2001:db8::10')
 Assert-Equal '0.0.0.0,:: なら IPv4 と IPv6 の接続先' 'http://192.0.2.10:18081/v1 http://[2001:db8::10]:18081/v1' ((Get-LlmListenUrls '0.0.0.0,::' 18081 $ips) -join ' ')

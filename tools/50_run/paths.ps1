@@ -42,12 +42,12 @@ if ($llmWork) {
 	$LlmCcHome = 'C:/work/temp/llama-cp-home'
 }
 # 使う llama.cpp（bin の下のフォルダ名）。auto は Vulkan 版に GPU が見えれば Vulkan、見えなければ CPU
-$LlmBackend = Get-LlmSetting 'LLM_BACKEND' 'llama.cpp'
+$LlmBackend = Get-LlmSetting 'LLM_BACKEND' 'auto'
 # llama-server のポート。各スクリプトの -Port を省いたときに使う。既定は Ollama と同じ 11434
 $LlmPort = [int](Get-LlmSetting 'LLM_PORT' '11434')
-# start-agent の -Agent server が待ち受けるアドレス（i261215-01）。既定はこの PC だけ
-# 別の PC から使うときは 0.0.0.0,::（IPv4 と IPv6 の両方。複数並べると :: は IPv6 だけを受ける）
-$LlmHost = Get-LlmSetting 'LLM_HOST' '127.0.0.1'
+# start-agent の -Agent server が待ち受けるアドレス（i261215-01）。既定は IPv4 と IPv6 の両方（複数並べると :: は IPv6 だけを受ける）
+# この PC だけにするときは 127.0.0.1
+$LlmHost = Get-LlmSetting 'LLM_HOST' '0.0.0.0,::'
 # 待ち受けるアドレスから、接続先の URL を作る。$addresses はこの PC のアドレス（省くと調べる）
 function Get-LlmListenUrls([string]$listen, [int]$port, [string[]]$addresses) {
 	$hosts = @($listen.Split(',') | ForEach-Object { $_.Trim() } | Where-Object { $_ })

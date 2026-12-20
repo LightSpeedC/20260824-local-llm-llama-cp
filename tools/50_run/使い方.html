@@ -314,11 +314,11 @@ footer a{color:var(--navy2, #2f5fbf);background:transparent;}
 </ol>
 <h2>llama-server の設定</h2>
 <p>
-試験と同じ設定で立てる。思考なし (<code>--reasoning off</code>)、並列 1 (<code>-np 1</code>)、KV キャッシュは q8_0、Flash Attention あり、待受けは <code>127.0.0.1</code> だけ (<code>-Agent server</code> は <code>LLM_HOST</code> で変えられる)。
+試験と同じ設定で立てる。思考なし (<code>--reasoning off</code>)、並列 1 (<code>-np 1</code>)、KV キャッシュは q8_0、Flash Attention あり、待受けは、エージェントと一緒に起動するときは <code>127.0.0.1</code> だけ (<code>-Agent server</code> は <code>LLM_HOST</code> で変えられ、既定は IPv4 と IPv6 の両方)。
 <code>tools/50_run/templates/&lt;モデル名&gt;.jinja</code> があれば、チャットテンプレートを差し替えて使う。
 </p>
 <h2>別の PC から繋ぐ</h2>
-<p><code>config.cmd</code> に <code>set LLM_HOST=0.0.0.0,::</code> を書いてから <code>-Agent server</code> で起動すると、IPv4 と IPv6 の両方で待ち受ける。起動すると、この PC のアドレスごとの接続先を表示する。</p>
+<p><code>-Agent server</code> で起動すると、既定で IPv4 と IPv6 の両方で待ち受ける (<code>LLM_HOST</code> の既定は <code>0.0.0.0,::</code>)。この PC だけにするときは、<code>config.cmd</code> に <code>set LLM_HOST=127.0.0.1</code> を書く。起動すると、この PC のアドレスごとの接続先を表示する。</p>
 <div class="tablewrap">
 <table>
 <thead><tr><th>種類</th><th>接続先 (アドレスは例)</th></tr></thead>
@@ -338,7 +338,7 @@ curl -g "http://[2001:db8::10]:11434/v1/models"</code></pre>
 	<li>API キーは付けない。届く相手は誰でも使えるので、許可する相手を同じサブネットに絞ることを勧める</li>
 </ul>
 <h2>使う llama.cpp</h2>
-<p><code>config.cmd</code> の <code>LLM_BACKEND</code> で決める。無ければ、既定の <code>bin/llama.cpp</code> (CUDA 版) を使う。</p>
+<p><code>config.cmd</code> の <code>LLM_BACKEND</code> で決める。無ければ <code>auto</code> になる。CUDA 版 (<code>bin/llama.cpp</code>) を使うときは <code>llama.cpp</code> と書く。</p>
 <ul>
 	<li><code>auto</code>: Vulkan のデバイスが見えれば Vulkan 版、見えなければ CPU 版</li>
 	<li>フォルダ名を書くと固定する (例: <code>llama.cpp-b12359-vulkan</code>・<code>llama.cpp-b12359-cpu</code>)</li>
@@ -350,8 +350,8 @@ curl -g "http://[2001:db8::10]:11434/v1/models"</code></pre>
 <tbody>
 <tr><td class="nowrap"><code>LLM_MODEL_DIR</code></td><td>モデルを探す場所</td><td><code>C:\AI-models</code></td></tr>
 <tr><td class="nowrap"><code>LLM_PORT</code></td><td>llama-server のポート。<code>config.cmd</code> に無ければ、同じ名前の環境変数も読む</td><td class="num">11434</td></tr>
-<tr><td class="nowrap"><code>LLM_HOST</code></td><td><code>-Agent server</code> が待ち受けるアドレス。<code>0.0.0.0,::</code> で IPv4 と IPv6 の両方を受け、起動すると接続先を表示する。API キーは付けないので、届く相手は誰でも使える。この PC のファイアウォールで受信の許可が要る</td><td><code>127.0.0.1</code></td></tr>
-<tr><td class="nowrap"><code>LLM_BACKEND</code></td><td>使う llama.cpp</td><td><code>llama.cpp</code></td></tr>
+<tr><td class="nowrap"><code>LLM_HOST</code></td><td><code>-Agent server</code> が待ち受けるアドレス。既定の <code>0.0.0.0,::</code> は IPv4 と IPv6 の両方を受け、起動すると接続先を表示する。<code>127.0.0.1</code> ならこの PC だけ。API キーは付けないので、届く相手は誰でも使える。この PC のファイアウォールで受信の許可が要る</td><td><code>0.0.0.0,::</code></td></tr>
+<tr><td class="nowrap"><code>LLM_BACKEND</code></td><td>使う llama.cpp</td><td><code>auto</code></td></tr>
 <tr><td class="nowrap"><code>LLM_WORK_DIR</code></td><td>エージェントの作業・ホームを置く場所</td><td>未設定 (<code>C:\work\temp</code>)</td></tr>
 </tbody>
 </table>
